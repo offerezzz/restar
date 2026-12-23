@@ -72,6 +72,7 @@
       filter: blur(90px);
       opacity: 0.36;
       will-change: transform;
+      contain: strict;
     }
     body::before {
       top: -12vw;
@@ -179,6 +180,7 @@
       border: 1.5px solid rgba(186, 230, 253, 0.72);
       box-shadow: 0 0 20px -4px rgba(56, 189, 248, 0.34);
       pointer-events: none; z-index: 0; opacity: 0;
+      will-change: transform;
       transition: transform 0.38s var(--rs-ease-spring), height 0.38s var(--rs-ease-spring), opacity 0.25s ease;
     }
 
@@ -315,6 +317,7 @@
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       box-shadow: 0 12px 34px -20px rgba(2, 6, 23, 0.85);
+      contain: layout style;
       transition: transform 0.34s var(--rs-ease-spring), border-color 0.26s ease, box-shadow 0.34s var(--rs-ease-smooth), background 0.26s ease;
     }
     .rs-card::before {
@@ -336,8 +339,9 @@
     .rs-card--featured::after {
       content: ""; position: absolute; top: 50%; left: 50%; width: 220%; height: 220%;
       background: conic-gradient(transparent 72%, rgba(186, 230, 253, 0.65) 86%, rgba(37, 99, 235, 0.62) 94%, transparent 100%);
-      transform: translate(-50%, -50%) rotate(0deg);
+      transform: translate3d(-50%, -50%, 0) rotate(0deg);
       animation: rsBorderSpin 7.5s linear infinite;
+      will-change: transform;
       pointer-events: none; z-index: 0;
     }
     .rs-card--featured > .featured-inner {
@@ -347,7 +351,7 @@
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       height: calc(100% - 3px);
     }
-    @keyframes rsBorderSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes rsBorderSpin { to { transform: translate3d(-50%, -50%, 0) rotate(360deg); } }
 
     .tab-panel { display: none; }
     .tab-panel.is-active { display: block; animation: dbScreenEnter 0.42s var(--rs-ease-spring) forwards; }
@@ -519,7 +523,7 @@
 
     /* BANK 3D CARD */
     .bank-card-scene { perspective: 1200px; -webkit-perspective: 1200px; width: 100%; max-width: 380px; aspect-ratio: 1.586 / 1; height: auto; cursor: pointer; }
-    .bank-card-flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.65s var(--rs-ease-spring); }
+    .bank-card-flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.65s var(--rs-ease-spring); will-change: transform; }
     .bank-card-scene.is-flipped .bank-card-flipper { transform: rotateY(180deg); }
     .bank-face { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid rgba(186, 230, 253, 0.28); box-shadow: 0 22px 46px -18px rgba(2, 4, 10, 0.92); }
     .bank-face-front { transform: rotateY(0deg) translateZ(1px); }
@@ -663,6 +667,7 @@
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
+      body::before, body::after { filter: blur(55px); }
       .sidebar { display: none !important; }
       .mobile-topbar { display: flex; }
       .mobile-bottom-nav { display: flex; }
@@ -687,20 +692,7 @@
     <aside class="sidebar" aria-label="Навигация Restar">
       <div class="brand-box">
         <div class="brand-left">
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="32,6 56,19 32,32 8,19" fill="#22d3ee"/>
-              <polygon points="8,19 32,32 32,58 8,45" fill="#0ea5e9"/>
-              <polygon points="56,19 32,32 32,58 56,45" fill="#0284c7"/>
-              <polygon points="32,6 44,12.5 39,15 31,10.5 24,14 19,11.5" fill="#22c55e"/>
-              <polygon points="56,19 48,14.5 43,17.5 49,21 44,24 50,27 56,24" fill="#22c55e"/>
-              <polygon points="8,19 16,23.5 16,33 12,31 12,37 19,41 19,51 8,45" fill="#22c55e"/>
-              <polygon points="56,19 48,23.5 48,32 52,30 52,38 45,42 45,51 56,45" fill="#15803d"/>
-              <polygon points="27,15 34,15 34,19 27,19" fill="#ffffff" opacity="0.95"/>
-              <polygon points="36,20 42,20 42,23 36,23" fill="#ffffff" opacity="0.95"/>
-              <text x="32" y="39" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="18" fill="#22ff22" stroke="#0a3d14" stroke-width="4.2" paint-order="stroke fill" letter-spacing="0.5">RES</text>
-            </svg>
-          </div>
+          <div class="brand-logo" data-res-logo="36" aria-hidden="true"></div>
           <div>
             <div class="brand-title">Restar</div>
             <div class="brand-sub">Blockman GO • Skyblock</div>
@@ -715,20 +707,7 @@
     <!-- Mobile Topbar -->
     <header class="mobile-topbar">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="brand-logo" style="width:34px;height:34px;border-radius:9px;" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="32,6 56,19 32,32 8,19" fill="#22d3ee"/>
-            <polygon points="8,19 32,32 32,58 8,45" fill="#0ea5e9"/>
-            <polygon points="56,19 32,32 32,58 56,45" fill="#0284c7"/>
-            <polygon points="32,6 44,12.5 39,15 31,10.5 24,14 19,11.5" fill="#22c55e"/>
-            <polygon points="56,19 48,14.5 43,17.5 49,21 44,24 50,27 56,24" fill="#22c55e"/>
-            <polygon points="8,19 16,23.5 16,33 12,31 12,37 19,41 19,51 8,45" fill="#22c55e"/>
-            <polygon points="56,19 48,23.5 48,32 52,30 52,38 45,42 45,51 56,45" fill="#15803d"/>
-            <polygon points="27,15 34,15 34,19 27,19" fill="#ffffff" opacity="0.95"/>
-            <polygon points="36,20 42,20 42,23 36,23" fill="#ffffff" opacity="0.95"/>
-            <text x="32" y="39" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="18" fill="#22ff22" stroke="#0a3d14" stroke-width="4.2" paint-order="stroke fill" letter-spacing="0.5">RES</text>
-          </svg>
-        </div>
+        <div class="brand-logo" data-res-logo="30" style="width:34px;height:34px;border-radius:9px;" aria-hidden="true"></div>
         <div>
           <div style="font-weight:800;font-size:15px;line-height:1.1;">Restar</div>
           <div style="font-size:10.5px;color:var(--accent-sky);">Blockman GO • Skyblock</div>
@@ -912,6 +891,11 @@
         </svg>`;
       }
 
+      /* Hydrate repeated static logos once */
+      document.querySelectorAll('[data-res-logo]').forEach(el => {
+        el.innerHTML = restarLogoSvg(parseInt(el.dataset.resLogo, 10) || 36);
+      });
+
       /* =========================================================
          STATE & SUPABASE RPC CLIENT
          ========================================================= */
@@ -939,9 +923,10 @@
       let bankCardFlipped = false;
       let bankCardNumVisible = false;
       let onlineSiteCount = 1;
-      let realtimeConnected = false;
       let rtSocket = null;
       let rtHeartbeat = null;
+      let rtSyncTimer = null;
+      let syncInFlight = null;
       let rtRef = 1;
       const anonPresenceKey = 'anon_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -979,31 +964,42 @@
         }
       }
 
-      async function syncState(silent) {
-        try {
-          const tok = getToken();
-          const data = await sbRpc('restar_get_state', { p_token: tok || null });
-          if (!data) return;
-          if (tok && !data.currentUser) setToken('');
-          state = {
-            currentUser: data.currentUser || null,
-            players: Array.isArray(data.players) ? data.players : [],
-            news: Array.isArray(data.news) ? data.news : [],
-            transactions: Array.isArray(data.transactions) ? data.transactions : [],
-            market: Array.isArray(data.market) ? data.market : [],
-            freelance: Array.isArray(data.freelance) ? data.freelance : [],
-            court: Array.isArray(data.court) ? data.court : [],
-            chat: Array.isArray(data.chat) ? data.chat : [],
-            bodyguardOffers: Array.isArray(data.bodyguardOffers) ? data.bodyguardOffers : [],
-            directMessages: Array.isArray(data.directMessages) ? data.directMessages : [],
-            notifications: Array.isArray(data.notifications) ? data.notifications : [],
-            polls: Array.isArray(data.polls) ? data.polls : []
-          };
-          renderChrome();
-          rerenderActiveTab();
-        } catch (err) {
-          if (!silent) showToast(err.message || 'Нет связи с сервером', 'error');
-        }
+      function syncState(silent) {
+        if (syncInFlight) return syncInFlight;
+        syncInFlight = (async () => {
+          try {
+            const tok = getToken();
+            const data = await sbRpc('restar_get_state', { p_token: tok || null });
+            if (!data) return;
+            if (tok && !data.currentUser) setToken('');
+            state = {
+              currentUser: data.currentUser || null,
+              players: Array.isArray(data.players) ? data.players : [],
+              news: Array.isArray(data.news) ? data.news : [],
+              transactions: Array.isArray(data.transactions) ? data.transactions : [],
+              market: Array.isArray(data.market) ? data.market : [],
+              freelance: Array.isArray(data.freelance) ? data.freelance : [],
+              court: Array.isArray(data.court) ? data.court : [],
+              chat: Array.isArray(data.chat) ? data.chat : [],
+              bodyguardOffers: Array.isArray(data.bodyguardOffers) ? data.bodyguardOffers : [],
+              directMessages: Array.isArray(data.directMessages) ? data.directMessages : [],
+              notifications: Array.isArray(data.notifications) ? data.notifications : [],
+              polls: Array.isArray(data.polls) ? data.polls : []
+            };
+            renderChrome();
+            rerenderActiveTab();
+          } catch (err) {
+            if (!silent) showToast(err.message || 'Нет связи с сервером', 'error');
+          } finally {
+            syncInFlight = null;
+          }
+        })();
+        return syncInFlight;
+      }
+
+      function scheduleSync(delayMs) {
+        if (rtSyncTimer) clearTimeout(rtSyncTimer);
+        rtSyncTimer = setTimeout(() => { rtSyncTimer = null; syncState(true); }, delayMs || 250);
       }
 
       async function doAction(action, payload, successMsg) {
@@ -1035,7 +1031,6 @@
           };
 
           rtSocket.onopen = () => {
-            realtimeConnected = true;
             send('realtime:public:restar', 'phx_join', {
               config: {
                 broadcast: { self: false },
@@ -1067,13 +1062,12 @@
                 onlineSiteCount = Math.max(1, onlineSiteCount + joins - leaves);
                 updateOnlineBadges();
               } else if (msg.event === 'postgres_changes') {
-                syncState(true);
+                scheduleSync(250);
               }
             } catch (e) {}
           };
 
           rtSocket.onclose = () => {
-            realtimeConnected = false;
             if (rtHeartbeat) clearInterval(rtHeartbeat);
             setTimeout(connectRealtime, 6000);
           };
@@ -1149,23 +1143,36 @@
       }
 
       /* =========================================================
-         SPOTLIGHT, STAGGER, NAV PILL
+         SPOTLIGHT (rAF-throttled, desktop only), STAGGER, NAV PILL
          ========================================================= */
-      document.addEventListener('pointermove', (e) => {
-        const card = e.target.closest('.rs-card');
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      }, { passive: true });
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let spotRaf = 0, lastSpotEvt = null;
+        document.addEventListener('pointermove', (e) => {
+          lastSpotEvt = e;
+          if (spotRaf) return;
+          spotRaf = requestAnimationFrame(() => {
+            spotRaf = 0;
+            const evt = lastSpotEvt;
+            if (!evt) return;
+            const card = evt.target && evt.target.closest ? evt.target.closest('.rs-card') : null;
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${evt.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${evt.clientY - rect.top}px`);
+          });
+        }, { passive: true });
+      }
 
       function animateStagger(container) {
         if (!container) return;
-        container.querySelectorAll('.rs-card').forEach((el, idx) => {
+        const cards = container.querySelectorAll('.rs-card');
+        if (!cards.length) return;
+        cards.forEach((el, idx) => {
           el.classList.remove('rs-stagger');
           el.style.setProperty('--i', String(Math.min(idx, 10)));
-          void el.offsetWidth;
-          el.classList.add('rs-stagger');
+        });
+        requestAnimationFrame(() => {
+          cards.forEach(el => el.classList.add('rs-stagger'));
         });
       }
       function moveNavIndicator(activeBtn) {
@@ -1174,7 +1181,7 @@
         let pill = nav.querySelector('.nav-pill-indicator');
         if (!pill) { pill = document.createElement('div'); pill.className = 'nav-pill-indicator'; nav.prepend(pill); }
         pill.style.height = `${activeBtn.offsetHeight}px`;
-        pill.style.transform = `translateY(${activeBtn.offsetTop}px)`;
+        pill.style.transform = `translate3d(0, ${activeBtn.offsetTop}px, 0)`;
         pill.style.opacity = '1';
       }
 
@@ -2655,10 +2662,15 @@
       /* =========================================================
          INIT
          ========================================================= */
+      let resizeRaf = 0;
       window.addEventListener('resize', () => {
-        const activeBtn = document.querySelector(`#sidebarNav .nav-btn[data-tab="${activeTab}"]`);
-        if (activeBtn) moveNavIndicator(activeBtn);
-      });
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          const activeBtn = document.querySelector(`#sidebarNav .nav-btn[data-tab="${activeTab}"]`);
+          if (activeBtn) moveNavIndicator(activeBtn);
+        });
+      }, { passive: true });
 
       renderChrome();
       switchTab('about');
