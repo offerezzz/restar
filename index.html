@@ -58,7 +58,7 @@
       overflow-x: hidden;
     }
 
-    /* Soft drifting ambient blue glow like DeckBox background */
+    /* Soft drifting ambient blue glow */
     body::before, body::after {
       content: "";
       position: fixed;
@@ -86,6 +86,12 @@
       background: radial-gradient(circle, rgba(56, 189, 248, 0.58), transparent 70%);
       animation: dbFloatB 20s ease-in-out infinite alternate;
     }
+    body.tab-hidden::before,
+    body.tab-hidden::after,
+    body.tab-hidden .rs-card--featured::after,
+    body.tab-hidden .live-dot {
+      animation-play-state: paused !important;
+    }
     @keyframes dbFloatA {
       0% { transform: translate3d(0, 0, 0) scale(1); }
       100% { transform: translate3d(6vw, 5vh, 0) scale(1.12); }
@@ -98,7 +104,7 @@
     .app-shell, .mobile-topbar, .mobile-bottom-nav { position: relative; z-index: 1; }
 
     button, input, select, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; }
+    button { cursor: pointer; touch-action: manipulation; }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: rgba(3, 6, 12, 0.6); }
@@ -308,7 +314,7 @@
     .drawer-item.admin-drawer-item { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
     .drawer-item.admin-drawer-item svg { color: #fcd34d; }
 
-    /* CARDS & DECKBOX ANIMATIONS */
+    /* CARDS & ANIMATIONS */
     .rs-card {
       position: relative; overflow: hidden;
       border-radius: var(--radius-lg);
@@ -331,7 +337,7 @@
       box-shadow: 0 0 0 1px rgba(186, 230, 253, 0.18), 0 18px 40px -18px rgba(2, 6, 23, 0.92), 0 0 28px -10px rgba(56, 189, 248, 0.3);
     }
     .rs-card:hover::before { opacity: 1; }
-    .rs-card.rs-clickable { cursor: pointer; }
+    .rs-card.rs-clickable { cursor: pointer; touch-action: manipulation; }
     .rs-card.rs-clickable:hover { transform: translateY(-3px) scale(1.008); }
     .rs-card.rs-clickable:active { transform: scale(0.985); }
 
@@ -495,7 +501,7 @@
     .rule-item:last-child { margin-bottom: 0; }
     .rule-item strong { color: #fff; }
 
-    /* TOGGLE SWITCH (DeckBox crisp pill style in blue) */
+    /* TOGGLE SWITCH */
     .switch-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 14px; border-radius: 16px;
@@ -667,7 +673,13 @@
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
-      body::before, body::after { filter: blur(55px); }
+      body::before, body::after { filter: blur(50px); }
+      .rs-card, .doc-card, .rs-card--featured > .featured-inner {
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      }
+      .mobile-topbar, .mobile-bottom-nav, .mobile-drawer, .modal-dialog {
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      }
       .sidebar { display: none !important; }
       .mobile-topbar { display: flex; }
       .mobile-bottom-nav { display: flex; }
@@ -891,10 +903,40 @@
         </svg>`;
       }
 
-      /* Hydrate repeated static logos once */
       document.querySelectorAll('[data-res-logo]').forEach(el => {
         el.innerHTML = restarLogoSvg(parseInt(el.dataset.resLogo, 10) || 36);
       });
+
+      /* =========================================================
+         DETERMINISTIC DEVICE KEY (1 device = 1 online across browsers)
+         ========================================================= */
+      function getDevicePresenceKey() {
+        try {
+          const sw = Math.min(screen.width || 0, screen.height || 0);
+          const sh = Math.max(screen.width || 0, screen.height || 0);
+          const tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+          const parts = [
+            sw,
+            sh,
+            screen.colorDepth || 0,
+            Math.round((window.devicePixelRatio || 1) * 100),
+            navigator.hardwareConcurrency || 0,
+            navigator.maxTouchPoints || 0,
+            navigator.deviceMemory || 0,
+            navigator.platform || '',
+            tz,
+            (navigator.language || '').slice(0, 2)
+          ].join('|');
+          let h = 2166136261;
+          for (let i = 0; i < parts.length; i++) {
+            h ^= parts.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return 'dev_' + (h >>> 0).toString(36);
+        } catch (e) {
+          return 'dev_default';
+        }
+      }
 
       /* =========================================================
          STATE & SUPABASE RPC CLIENT
@@ -923,12 +965,15 @@
       let bankCardFlipped = false;
       let bankCardNumVisible = false;
       let onlineSiteCount = 1;
+      const onlineKeys = new Set();
       let rtSocket = null;
       let rtHeartbeat = null;
       let rtSyncTimer = null;
       let syncInFlight = null;
       let rtRef = 1;
-      const anonPresenceKey = 'anon_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      let modalCloseCallback = null;
+      let lastDmMarkReadKey = '';
+      const devicePresenceKey = getDevicePresenceKey();
 
       function getToken() {
         try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
@@ -987,7 +1032,7 @@
               polls: Array.isArray(data.polls) ? data.polls : []
             };
             renderChrome();
-            rerenderActiveTab();
+            rerenderActiveTab(true);
           } catch (err) {
             if (!silent) showToast(err.message || 'Нет связи с сервером', 'error');
           } finally {
@@ -1017,8 +1062,15 @@
       }
 
       /* =========================================================
-         SUPABASE REALTIME (Anonymous Presence Count + Live Sync)
+         SUPABASE REALTIME (Device-Deduplicated Presence + Live Sync)
          ========================================================= */
+      function updateOnlineCountFromKeys() {
+        onlineSiteCount = Math.max(1, onlineKeys.size);
+        document.querySelectorAll('[data-online-count]').forEach(el => {
+          el.textContent = String(onlineSiteCount);
+        });
+      }
+
       function connectRealtime() {
         try {
           if (rtSocket && (rtSocket.readyState === 0 || rtSocket.readyState === 1)) return;
@@ -1034,7 +1086,7 @@
             send('realtime:public:restar', 'phx_join', {
               config: {
                 broadcast: { self: false },
-                presence: { key: anonPresenceKey },
+                presence: { key: devicePresenceKey },
                 postgres_changes: [{ event: '*', schema: 'public', table: 'chat' }]
               }
             });
@@ -1042,25 +1094,26 @@
               send('realtime:public:restar', 'presence', {
                 type: 'presence',
                 event: 'track',
-                payload: { online: 1 }
+                payload: { online: 1, device: devicePresenceKey }
               });
-            }, 400);
+            }, 350);
             if (rtHeartbeat) clearInterval(rtHeartbeat);
             rtHeartbeat = setInterval(() => send('phoenix', 'heartbeat', {}), 25000);
-            updateOnlineBadges();
           };
 
           rtSocket.onmessage = (ev) => {
             try {
               const msg = JSON.parse(ev.data);
               if (msg.event === 'presence_state' && msg.payload) {
-                onlineSiteCount = Math.max(1, Object.keys(msg.payload).length);
-                updateOnlineBadges();
+                onlineKeys.clear();
+                Object.keys(msg.payload).forEach(k => onlineKeys.add(k));
+                onlineKeys.add(devicePresenceKey);
+                updateOnlineCountFromKeys();
               } else if (msg.event === 'presence_diff' && msg.payload) {
-                const joins = msg.payload.joins ? Object.keys(msg.payload.joins).length : 0;
-                const leaves = msg.payload.leaves ? Object.keys(msg.payload.leaves).length : 0;
-                onlineSiteCount = Math.max(1, onlineSiteCount + joins - leaves);
-                updateOnlineBadges();
+                if (msg.payload.joins) Object.keys(msg.payload.joins).forEach(k => onlineKeys.add(k));
+                if (msg.payload.leaves) Object.keys(msg.payload.leaves).forEach(k => onlineKeys.delete(k));
+                onlineKeys.add(devicePresenceKey);
+                updateOnlineCountFromKeys();
               } else if (msg.event === 'postgres_changes') {
                 scheduleSync(250);
               }
@@ -1075,18 +1128,18 @@
         } catch (e) {}
       }
 
-      function updateOnlineBadges() {
-        document.querySelectorAll('[data-online-count]').forEach(el => {
-          el.textContent = String(onlineSiteCount);
-        });
-      }
+      document.addEventListener('visibilitychange', () => {
+        document.body.classList.toggle('tab-hidden', document.hidden);
+        if (!document.hidden) scheduleSync(300);
+      });
 
       /* =========================================================
          HELPERS
          ========================================================= */
+      const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+      const ESC_RE = /[&<>"]/g;
       function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str == null ? '' : str).replace(ESC_RE, c => ESC_MAP[c]);
       }
       function getCurrentUser() { return state.currentUser || null; }
       function getMayor() { return state.players.find(p => p.roleId === 'mayor') || null; }
@@ -1100,6 +1153,11 @@
         const u = getCurrentUser();
         if (!u) return 0;
         return state.directMessages.filter(m => m.toId === u.id && !m.isRead && (!peerId || m.fromId === peerId)).length;
+      }
+      function hasUnreadDmNotifs(peer) {
+        if (!peer) return false;
+        const targetTitle = 'Новое сообщение от ' + (peer.isHidden ? 'Администрация Restar' : peer.nick);
+        return state.notifications.some(n => !n.isRead && n.kind === 'dm' && n.title === targetTitle);
       }
       function formatDate(ts) {
         return new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1195,29 +1253,41 @@
       const mobileDrawer = document.getElementById('mobileDrawer');
       const drawerHandleArea = document.getElementById('drawerHandleArea');
 
-      function openModal(title, html, onMount) {
+      function openModal(title, html, onMount, onClose) {
         modalTitleEl.textContent = title;
         modalBodyEl.innerHTML = html;
+        modalCloseCallback = typeof onClose === 'function' ? onClose : null;
         modalBackdrop.classList.add('is-open');
         if (typeof onMount === 'function') onMount(modalBodyEl);
       }
-      function closeModal() { modalBackdrop.classList.remove('is-open'); }
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        const cb = modalCloseCallback;
+        modalCloseCallback = null;
+        if (cb) cb();
+      }
       document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
       modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+      function markAllNotifsReadOnExit() {
+        if (!state.notifications.some(n => !n.isRead)) return;
+        state.notifications.forEach(n => { n.isRead = true; });
+        renderChrome();
+        const tok = getToken();
+        if (tok) {
+          sbRpc('restar_action', { p_token: tok, p_action: 'notif_mark_read', p_payload: {} }).catch(() => {});
+        }
+      }
 
       function openNotificationsModal() {
         const user = getCurrentUser();
         if (!user) { openAuthModal(); return; }
         const list = state.notifications;
-        const enabled = user.notificationsEnabled !== false;
         const html = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-            <span class="badge ${enabled ? 'badge-green' : ''}">${enabled ? 'Уведомления включены' : 'Уведомления выключены'}</span>
-            <div style="display:flex;gap:6px;">
-              ${list.some(n => !n.isRead) ? `<button class="btn btn-secondary btn-sm" id="ntfReadAll">Прочитать все</button>` : ''}
-              ${list.length > 0 ? `<button class="btn btn-danger btn-sm" id="ntfClear">Очистить</button>` : ''}
-            </div>
-          </div>
+          ${list.length > 0 ? `
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+              <button class="btn btn-danger btn-sm" id="ntfClear">Очистить</button>
+            </div>` : ''}
           ${list.length === 0
             ? `<div class="empty-state" style="padding:26px 10px;"><h3>Пока пусто</h3><p>Здесь появятся уведомления о переводах, заказах, ЛС, ролях и суде.</p></div>`
             : `<div style="display:flex;flex-direction:column;gap:8px;">
@@ -1232,24 +1302,14 @@
                 `).join('')}
               </div>`
           }
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);text-align:center;">
-            <button class="btn btn-secondary btn-sm" id="ntfGoSettings">Настроить уведомления в Профиле</button>
-          </div>
         `;
         openModal('Уведомления', html, (b) => {
-          b.querySelector('#ntfReadAll')?.addEventListener('click', async () => {
-            await doAction('notif_mark_read', {}, '');
-            openNotificationsModal();
-          });
           b.querySelector('#ntfClear')?.addEventListener('click', async () => {
+            modalCloseCallback = null;
             await doAction('notif_clear', {}, 'Уведомления очищены');
             closeModal();
           });
-          b.querySelector('#ntfGoSettings')?.addEventListener('click', () => {
-            closeModal();
-            switchTab('profile');
-          });
-        });
+        }, markAllNotifsReadOnExit);
       }
 
       function openDrawer() {
@@ -1473,6 +1533,7 @@
       function switchTab(tabId, swipeDir) {
         if (tabId === 'admin' && !isAdmin(getCurrentUser())) tabId = 'about';
         activeTab = tabId;
+        lastDmMarkReadKey = '';
         document.querySelectorAll('.tab-panel').forEach(p => {
           p.classList.remove('is-active', 'slide-from-right', 'slide-from-left');
           p.style.transform = ''; p.style.opacity = ''; p.style.transition = ''; p.style.animation = '';
@@ -1490,10 +1551,26 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function rerenderActiveTab() {
+      function rerenderActiveTab(preserveInput) {
         const panel = document.getElementById(`tab-${activeTab}`);
         if (!panel) return;
+        let savedId = '', savedVal = '', savedPos = 0;
+        if (preserveInput && document.activeElement && panel.contains(document.activeElement)) {
+          const ae = document.activeElement;
+          if (ae.id && (ae.id === 'chatInput' || ae.id === 'dmInput' || ae.id === 'playerSearchInput' || ae.id === 'roleSearchInput')) {
+            savedId = ae.id; savedVal = ae.value;
+            try { savedPos = ae.selectionStart || savedVal.length; } catch (e) { savedPos = savedVal.length; }
+          }
+        }
         renderTabContent(activeTab, panel);
+        if (savedId) {
+          const next = panel.querySelector(`#${savedId}`);
+          if (next) {
+            next.value = savedVal;
+            next.focus();
+            try { next.setSelectionRange(savedPos, savedPos); } catch (e) {}
+          }
+        }
       }
 
       function renderTabContent(tabId, panel) {
@@ -2357,8 +2434,30 @@
       }
 
       /* =========================================================
-         12. ЛИЧНЫЕ СООБЩЕНИЯ (ЛС)
+         12. ЛИЧНЫЕ СООБЩЕНИЯ (ЛС) — АВТОСБРОС УВЕДОМЛЕНИЙ ПРИ ПРОСМОТРЕ
          ========================================================= */
+      function clearDmNotificationsForPeer(peer) {
+        if (!peer) return;
+        const user = getCurrentUser();
+        if (!user) return;
+        const hasUnreadMsgs = getUnreadDmCount(peer.id) > 0;
+        const hasUnreadNotifs = hasUnreadDmNotifs(peer);
+        if (!hasUnreadMsgs && !hasUnreadNotifs) return;
+        const markKey = `${peer.id}:${getUnreadDmCount(peer.id)}:${getUnreadNotifsCount()}`;
+        if (lastDmMarkReadKey === markKey) return;
+        lastDmMarkReadKey = markKey;
+
+        const targetTitle = 'Новое сообщение от ' + (peer.isHidden ? 'Администрация Restar' : peer.nick);
+        state.directMessages.forEach(m => { if (m.toId === user.id && m.fromId === peer.id) m.isRead = true; });
+        state.notifications.forEach(n => { if (n.kind === 'dm' && n.title === targetTitle) n.isRead = true; });
+        renderChrome();
+
+        const tok = getToken();
+        if (tok) {
+          sbRpc('restar_action', { p_token: tok, p_action: 'dm_mark_read', p_payload: { peerId: peer.id } }).catch(() => {});
+        }
+      }
+
       function renderMessages(panel) {
         const user = getCurrentUser();
         if (!user) {
@@ -2369,7 +2468,10 @@
         const peers = state.players.filter(p => p.id !== user.id);
         if (selectedDmPeerId && !peers.some(p => p.id === selectedDmPeerId)) selectedDmPeerId = null;
         const activePeer = peers.find(p => p.id === selectedDmPeerId) || peers[0] || null;
-        if (activePeer) selectedDmPeerId = activePeer.id;
+        if (activePeer) {
+          selectedDmPeerId = activePeer.id;
+          clearDmNotificationsForPeer(activePeer);
+        }
 
         const thread = activePeer
           ? state.directMessages.filter(m => (m.fromId === user.id && m.toId === activePeer.id) || (m.fromId === activePeer.id && m.toId === user.id))
@@ -2433,10 +2535,10 @@
         if (box) box.scrollTop = box.scrollHeight;
         panel.querySelector('#dmRefreshBtn').addEventListener('click', () => syncState(false));
         panel.querySelectorAll('[data-dm-peer]').forEach(btn => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', () => {
             selectedDmPeerId = btn.dataset.dmPeer;
-            if (getUnreadDmCount(selectedDmPeerId) > 0) await doAction('dm_mark_read', { peerId: selectedDmPeerId }, '');
-            else rerenderActiveTab();
+            lastDmMarkReadKey = '';
+            rerenderActiveTab();
           });
         });
         panel.querySelector('#dmForm')?.addEventListener('submit', async (e) => {
