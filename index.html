@@ -7,29 +7,32 @@
   <style>
     /* =========================================================
        RESTAR — Dark Blue RP Platform (Supabase + Realtime)
+       DeckBox-inspired Blue Palette, Glass & Animations
        Pure HTML5 / CSS3 / Vanilla JS
        ========================================================= */
     :root {
       --bg-top: #071124;
-      --bg-mid: #040812;
-      --bg-deep: #02040a;
-      --bg-card: rgba(11, 22, 43, 0.86);
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.36);
+      --bg-mid: #050b16;
+      --bg-deep: #03060c;
+      --bg-card: rgba(14, 24, 46, 0.56);
+      --border-subtle: rgba(186, 230, 253, 0.11);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --focus-ring: #bae6fd;
       --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --accent-sky: #38bdf8;
-      --accent-blue: #3b82f6;
+      --text-secondary: #9fb2c9;
+      --text-muted: #6e839e;
+      --accent-sky: #60a5fa;
+      --accent-blue: #2563eb;
+      --accent-ice: #bae6fd;
       --accent-green: #22c55e;
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
-      --rs-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-      --rs-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --rs-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --rs-ease-smooth: cubic-bezier(0.25, 0.9, 0.3, 1);
       --sidebar-w: 260px;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
     *, *::before, *::after {
@@ -42,7 +45,11 @@
     html, body {
       width: 100%;
       min-height: 100%;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+      background:
+        radial-gradient(64vw 64vw at 10% 8%, rgba(37, 99, 235, 0.24), transparent 62%),
+        radial-gradient(58vw 58vw at 92% 88%, rgba(56, 189, 248, 0.18), transparent 62%),
+        radial-gradient(42vw 42vw at 55% 45%, rgba(30, 58, 138, 0.14), transparent 68%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
       background-attachment: fixed;
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -51,13 +58,51 @@
       overflow-x: hidden;
     }
 
+    /* Soft drifting ambient blue glow like DeckBox background */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 48vw;
+      height: 48vw;
+      max-width: 680px;
+      max-height: 680px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(90px);
+      opacity: 0.36;
+      will-change: transform;
+    }
+    body::before {
+      top: -12vw;
+      left: -10vw;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.72), transparent 70%);
+      animation: dbFloatA 16s ease-in-out infinite alternate;
+    }
+    body::after {
+      bottom: -14vw;
+      right: -10vw;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.58), transparent 70%);
+      animation: dbFloatB 20s ease-in-out infinite alternate;
+    }
+    @keyframes dbFloatA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(6vw, 5vh, 0) scale(1.12); }
+    }
+    @keyframes dbFloatB {
+      0% { transform: translate3d(0, 0, 0) scale(1.06); }
+      100% { transform: translate3d(-5vw, -6vh, 0) scale(0.95); }
+    }
+
+    .app-shell, .mobile-topbar, .mobile-bottom-nav { position: relative; z-index: 1; }
+
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: rgba(2, 4, 10, 0.7); }
-    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.25); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+    ::-webkit-scrollbar-track { background: rgba(3, 6, 12, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(125, 211, 252, 0.24); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(125, 211, 252, 0.48); }
 
     /* LAYOUT */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
@@ -66,7 +111,9 @@
       position: fixed;
       top: 0; left: 0; bottom: 0;
       width: var(--sidebar-w);
-      background: linear-gradient(180deg, rgba(7, 17, 36, 0.97) 0%, rgba(2, 4, 10, 0.99) 100%);
+      background: rgba(7, 14, 28, 0.72);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
       border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column;
       padding: 18px 14px;
@@ -81,28 +128,34 @@
     }
     .brand-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: rgba(15, 29, 56, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      width: 40px; height: 40px; border-radius: 13px;
+      background: rgba(19, 36, 68, 0.68);
+      border: 1px solid rgba(186, 230, 253, 0.22);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 22px -6px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 8px 24px -8px rgba(56, 189, 248, 0.42);
       flex-shrink: 0; overflow: hidden;
     }
     .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-    .brand-sub { font-size: 11px; color: var(--accent-sky); font-weight: 500; }
+    .brand-sub { font-size: 11px; color: var(--accent-ice); font-weight: 500; opacity: 0.85; }
 
     .icon-bell-btn {
       position: relative;
       width: 34px; height: 34px;
-      border-radius: 10px;
+      border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text-secondary);
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: transform 0.24s var(--rs-ease-spring), color 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease, background 0.2s ease;
     }
-    .icon-bell-btn:hover { color: #fff; border-color: var(--border-strong); background: rgba(56, 189, 248, 0.12); }
+    .icon-bell-btn:hover {
+      color: #fff;
+      border-color: var(--focus-ring);
+      background: rgba(96, 165, 250, 0.16);
+      box-shadow: 0 0 0 2px rgba(186, 230, 253, 0.18), 0 0 18px rgba(56, 189, 248, 0.24);
+      transform: scale(1.04);
+    }
     .notif-dot-badge {
       position: absolute; top: -4px; right: -4px;
       min-width: 17px; height: 17px; padding: 0 4px;
@@ -115,30 +168,31 @@
 
     .sidebar-nav {
       position: relative;
-      display: flex; flex-direction: column; gap: 3px;
-      flex: 1; overflow-y: auto; padding-right: 2px;
+      display: flex; flex-direction: column; gap: 4px;
+      flex: 1; overflow-y: auto; padding: 2px 3px 2px 2px;
     }
 
     .nav-pill-indicator {
-      position: absolute; left: 0; right: 0; top: 0; height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.3), rgba(56, 189, 248, 0.14));
-      border-left: 3px solid var(--accent-sky);
+      position: absolute; left: 2px; right: 3px; top: 0; height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.26), rgba(186, 230, 253, 0.12));
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
+      box-shadow: 0 0 20px -4px rgba(56, 189, 248, 0.34);
       pointer-events: none; z-index: 0; opacity: 0;
-      transition: transform 0.36s var(--rs-ease-spring), height 0.36s var(--rs-ease-spring), opacity 0.25s ease;
+      transition: transform 0.38s var(--rs-ease-spring), height 0.38s var(--rs-ease-spring), opacity 0.25s ease;
     }
 
     .nav-btn {
       position: relative; z-index: 1;
       display: flex; align-items: center; gap: 10px;
-      width: 100%; padding: 9px 12px;
-      border: none; border-radius: 10px;
+      width: 100%; padding: 9px 13px;
+      border: 1.5px solid transparent; border-radius: 14px;
       background: transparent; color: var(--text-secondary);
       font-size: 13.5px; font-weight: 600; text-align: left;
-      transition: color 0.2s ease, transform 0.2s var(--rs-ease-spring);
+      transition: color 0.22s ease, transform 0.26s var(--rs-ease-spring), background 0.22s ease, border-color 0.22s ease;
     }
     .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-    .nav-btn:hover { color: #fff; transform: translateX(3px); }
+    .nav-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); transform: translateX(3px); }
     .nav-btn.active { color: #fff; }
     .nav-btn.admin-nav-btn { color: #fcd34d; }
     .nav-btn.admin-nav-btn:hover, .nav-btn.admin-nav-btn.active { color: #fef08a; }
@@ -146,7 +200,7 @@
       margin-left: auto;
       min-width: 18px; height: 18px; padding: 0 5px;
       border-radius: 99px;
-      background: var(--accent-sky); color: #02040a;
+      background: var(--accent-ice); color: #051126;
       font-size: 10.5px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
     }
@@ -164,8 +218,8 @@
     .mobile-topbar {
       display: none;
       position: fixed; top: 0; left: 0; right: 0; height: 60px;
-      background: rgba(7, 17, 36, 0.94);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 14, 28, 0.78);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       border-bottom: 1px solid var(--border-subtle);
       padding: 0 14px; align-items: center; justify-content: space-between;
       z-index: 90;
@@ -174,8 +228,8 @@
     .mobile-bottom-nav {
       display: none;
       position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
-      background: rgba(4, 8, 18, 0.97);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(5, 11, 22, 0.84);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       border-top: 1px solid var(--border-subtle);
       padding: 4px 4px env(safe-area-inset-bottom, 4px);
       align-items: center; justify-content: space-around;
@@ -185,20 +239,26 @@
     .mob-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       flex: 1; min-width: 0; gap: 3px; padding: 6px 2px;
-      border: none; border-radius: 10px;
+      border: 1.5px solid transparent; border-radius: 14px;
       background: transparent; color: var(--text-secondary);
       font-size: 10px; font-weight: 600; white-space: nowrap;
-      transition: color 0.2s ease, background 0.2s ease;
+      transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease, transform 0.22s var(--rs-ease-spring);
     }
     .mob-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-    .mob-btn.active { color: var(--accent-sky); background: rgba(56, 189, 248, 0.12); }
+    .mob-btn.active {
+      color: var(--accent-ice);
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(186, 230, 253, 0.55);
+      box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.32);
+    }
+    .mob-btn:active { transform: scale(0.94); }
 
     .drawer-backdrop {
       position: fixed; inset: 0;
-      background: rgba(2, 4, 10, 0.76);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       z-index: 150; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.26s ease, visibility 0.26s ease;
+      transition: opacity 0.28s var(--rs-ease-smooth), visibility 0.28s ease;
       display: flex; align-items: flex-end; justify-content: center;
     }
     .drawer-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -206,12 +266,13 @@
     .mobile-drawer {
       width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
       overscroll-behavior: contain;
-      background: linear-gradient(180deg, #0b1933 0%, #040812 100%);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 22px 22px 0 0;
+      background: rgba(10, 20, 38, 0.88);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border-top: 1px solid rgba(186, 230, 253, 0.32);
+      border-radius: 26px 26px 0 0;
       padding: 0 16px 26px;
       transform: translateY(100%);
-      transition: transform 0.36s var(--rs-ease-spring);
+      transition: transform 0.42s var(--rs-ease-spring);
       will-change: transform;
     }
     .drawer-backdrop.is-open .mobile-drawer { transform: translateY(0); }
@@ -220,74 +281,87 @@
       padding: 12px 0 10px; touch-action: none; cursor: grab;
       display: flex; justify-content: center; align-items: center; user-select: none;
     }
-    .drawer-handle { width: 44px; height: 5px; border-radius: 99px; background: rgba(148, 163, 184, 0.45); }
+    .drawer-handle { width: 46px; height: 5px; border-radius: 99px; background: rgba(186, 230, 253, 0.38); }
     .drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 
     .drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .drawer-item {
       display: flex; align-items: center; gap: 10px;
       min-height: 54px; height: 100%;
-      padding: 10px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
+      padding: 10px 13px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--border-subtle);
       color: var(--text-primary);
       font-size: 13px; font-weight: 600; text-align: left; line-height: 1.25;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.24s var(--rs-ease-spring), background 0.22s ease, border-color 0.22s ease, box-shadow 0.24s ease;
     }
-    .drawer-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent-sky); }
+    .drawer-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent-ice); }
     .drawer-item span.drawer-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .drawer-item.active { background: rgba(59, 130, 246, 0.24); border-color: var(--accent-sky); }
+    .drawer-item.active {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 1px rgba(186, 230, 253, 0.2), 0 0 20px -4px rgba(56, 189, 248, 0.32);
+    }
+    .drawer-item:active { transform: scale(0.97); }
     .drawer-item.admin-drawer-item { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
     .drawer-item.admin-drawer-item svg { color: #fcd34d; }
 
-    /* CARDS & ANIMATIONS */
+    /* CARDS & DECKBOX ANIMATIONS */
     .rs-card {
       position: relative; overflow: hidden;
       border-radius: var(--radius-lg);
-      border: 1px solid var(--border-subtle);
-      background: linear-gradient(180deg, rgba(13, 26, 51, 0.88), rgba(6, 11, 22, 0.95));
-      transition: transform 0.32s var(--rs-ease-spring), border-color 0.28s ease, box-shadow 0.32s var(--rs-ease-smooth);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 12px 34px -20px rgba(2, 6, 23, 0.85);
+      transition: transform 0.34s var(--rs-ease-spring), border-color 0.26s ease, box-shadow 0.34s var(--rs-ease-smooth), background 0.26s ease;
     }
     .rs-card::before {
       content: ""; position: absolute; inset: 0;
-      background: radial-gradient(360px circle at var(--mx, -200px) var(--my, -200px), rgba(56, 189, 248, 0.14), transparent 65%);
+      background: radial-gradient(360px circle at var(--mx, -200px) var(--my, -200px), rgba(186, 230, 253, 0.14), transparent 65%);
       opacity: 0; transition: opacity 0.28s ease; pointer-events: none; z-index: 1;
     }
     .rs-card > * { position: relative; z-index: 2; }
     .rs-card:hover {
-      border-color: rgba(56, 189, 248, 0.34);
-      box-shadow: 0 16px 36px -18px rgba(2, 4, 10, 0.92), 0 0 22px -12px rgba(56, 189, 248, 0.28);
+      border-color: rgba(186, 230, 253, 0.58);
+      box-shadow: 0 0 0 1px rgba(186, 230, 253, 0.18), 0 18px 40px -18px rgba(2, 6, 23, 0.92), 0 0 28px -10px rgba(56, 189, 248, 0.3);
     }
     .rs-card:hover::before { opacity: 1; }
     .rs-card.rs-clickable { cursor: pointer; }
-    .rs-card.rs-clickable:hover { transform: translateY(-3px); }
+    .rs-card.rs-clickable:hover { transform: translateY(-3px) scale(1.008); }
+    .rs-card.rs-clickable:active { transform: scale(0.985); }
 
-    .rs-card--featured { border-color: rgba(56, 189, 248, 0.32); }
+    .rs-card--featured { border-color: rgba(125, 211, 252, 0.36); }
     .rs-card--featured::after {
       content: ""; position: absolute; top: 50%; left: 50%; width: 220%; height: 220%;
-      background: conic-gradient(transparent 72%, rgba(56, 189, 248, 0.58) 86%, rgba(59, 130, 246, 0.62) 94%, transparent 100%);
+      background: conic-gradient(transparent 72%, rgba(186, 230, 253, 0.65) 86%, rgba(37, 99, 235, 0.62) 94%, transparent 100%);
       transform: translate(-50%, -50%) rotate(0deg);
-      animation: rsBorderSpin 7s linear infinite;
+      animation: rsBorderSpin 7.5s linear infinite;
       pointer-events: none; z-index: 0;
     }
     .rs-card--featured > .featured-inner {
       position: relative; z-index: 2; margin: 1.5px;
       border-radius: calc(var(--radius-lg) - 1.5px);
-      background: linear-gradient(155deg, #0b1b38 0%, #060e1f 60%, #03060e 100%);
+      background: linear-gradient(155deg, rgba(14, 28, 56, 0.88) 0%, rgba(8, 16, 34, 0.92) 60%, rgba(4, 9, 20, 0.94) 100%);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       height: calc(100% - 3px);
     }
     @keyframes rsBorderSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
     .tab-panel { display: none; }
-    .tab-panel.is-active { display: block; animation: rsTabEnter 0.38s var(--rs-ease-spring) forwards; }
-    .tab-panel.is-active.slide-from-right { animation: rsSlideFromRight 0.42s var(--rs-ease-smooth) forwards; }
-    .tab-panel.is-active.slide-from-left { animation: rsSlideFromLeft 0.42s var(--rs-ease-smooth) forwards; }
-    @keyframes rsTabEnter { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
-    @keyframes rsSlideFromRight { 0% { opacity: 0; transform: translateX(42px); } 100% { opacity: 1; transform: translateX(0); } }
-    @keyframes rsSlideFromLeft { 0% { opacity: 0; transform: translateX(-42px); } 100% { opacity: 1; transform: translateX(0); } }
+    .tab-panel.is-active { display: block; animation: dbScreenEnter 0.42s var(--rs-ease-spring) forwards; }
+    .tab-panel.is-active.slide-from-right { animation: rsSlideFromRight 0.42s var(--rs-ease-spring) forwards; }
+    .tab-panel.is-active.slide-from-left { animation: rsSlideFromLeft 0.42s var(--rs-ease-spring) forwards; }
+    @keyframes dbScreenEnter {
+      0% { opacity: 0; transform: translateY(14px) scale(0.988); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes rsSlideFromRight { 0% { opacity: 0; transform: translateX(40px) scale(0.99); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes rsSlideFromLeft { 0% { opacity: 0; transform: translateX(-40px) scale(0.99); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
 
-    .rs-stagger { opacity: 0; animation: rsCardReveal 0.42s var(--rs-ease-spring) forwards; animation-delay: calc(var(--i, 0) * 40ms); }
-    @keyframes rsCardReveal { 0% { opacity: 0; transform: translateY(12px) scale(0.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .rs-stagger { opacity: 0; animation: rsCardReveal 0.44s var(--rs-ease-spring) forwards; animation-delay: calc(var(--i, 0) * 42ms); }
+    @keyframes rsCardReveal { 0% { opacity: 0; transform: translateY(14px) scale(0.978); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 
     /* ONLINE PULSE DOT */
     .live-dot {
@@ -303,7 +377,7 @@
       display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
       gap: 12px; margin-bottom: 20px;
     }
-    .page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
     .page-subtitle { font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -312,33 +386,49 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 16px; border-radius: 10px; border: 1px solid transparent;
+      padding: 10px 18px; border-radius: 999px; border: 1.5px solid transparent;
       font-size: 13.5px; font-weight: 600;
-      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.22s var(--rs-ease-spring), background 0.22s ease, border-color 0.22s ease, box-shadow 0.24s ease, filter 0.2s ease;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent-sky), var(--accent-blue));
-      color: #fff; box-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.75);
+      background: linear-gradient(135deg, #bae6fd 0%, #3b82f6 58%, #2563eb 100%);
+      color: #030b1c;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -10px rgba(59, 130, 246, 0.72);
     }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.06); border-color: var(--border-subtle); color: var(--text-primary); }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--border-strong); }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 0 0 2px rgba(186, 230, 253, 0.35), 0 12px 26px -8px rgba(56, 189, 248, 0.65);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .btn-secondary:hover {
+      background: rgba(96, 165, 250, 0.14);
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 18px -4px rgba(56, 189, 248, 0.28);
+      transform: translateY(-1px);
+    }
     .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
-    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); border-color: rgba(252, 165, 165, 0.65); }
+    .btn-sm { padding: 7px 14px; font-size: 12.5px; border-radius: 999px; }
 
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px; border-radius: 999px;
+      padding: 3px 10px; border-radius: 999px;
       font-size: 11.5px; font-weight: 600;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.05); color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06); color: var(--text-secondary);
       white-space: nowrap;
     }
-    .badge-sky { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    .badge-sky { background: rgba(59, 130, 246, 0.16); border-color: rgba(125, 211, 252, 0.4); color: #bae6fd; }
     .badge-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
     .badge-green { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
     .badge-red { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
@@ -348,15 +438,17 @@
     .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
 
     .input, .select, .textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(4, 8, 18, 0.88); color: var(--text-primary);
+      width: 100%; padding: 11px 14px; border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(6, 12, 24, 0.68); color: var(--text-primary);
       font-size: 14px; outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.22s ease, box-shadow 0.24s ease, background 0.22s ease;
     }
     .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent-sky);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+      border-color: var(--focus-ring);
+      background: rgba(10, 20, 40, 0.85);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 0 18px -6px rgba(56, 189, 248, 0.35);
     }
     .textarea { resize: vertical; min-height: 82px; }
 
@@ -364,62 +456,72 @@
     .pass-wrap .input { padding-right: 42px; }
     .pass-toggle-btn {
       position: absolute; right: 6px; width: 32px; height: 32px;
-      border: none; border-radius: 8px; background: transparent; color: var(--text-secondary);
+      border: none; border-radius: 999px; background: transparent; color: var(--text-secondary);
       display: flex; align-items: center; justify-content: center;
     }
-    .pass-toggle-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .pass-toggle-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
     .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .chip {
-      padding: 7px 13px; border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.04); color: var(--text-secondary);
+      padding: 7px 14px; border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05); color: var(--text-secondary);
       font-size: 12.5px; font-weight: 600;
-      transition: all 0.2s ease;
+      transition: all 0.24s var(--rs-ease-spring);
     }
-    .chip.active, .chip:hover { color: #fff; border-color: var(--accent-sky); background: rgba(56, 189, 248, 0.14); }
+    .chip:hover { color: #fff; border-color: rgba(186, 230, 253, 0.55); background: rgba(59, 130, 246, 0.14); transform: translateY(-1px); }
+    .chip.active {
+      color: #030b1c;
+      background: var(--accent-ice);
+      border-color: var(--accent-ice);
+      box-shadow: 0 0 20px -4px rgba(125, 211, 252, 0.5);
+    }
 
     .empty-state { padding: 36px 20px; text-align: center; color: var(--text-secondary); }
     .empty-state h3 { color: var(--text-primary); font-size: 17px; margin-bottom: 6px; }
 
     .rule-item {
-      padding: 10px 12px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(148, 163, 184, 0.09);
+      padding: 11px 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(186, 230, 253, 0.09);
       font-size: 13.5px; color: #cbd5e1; margin-bottom: 8px;
+      transition: border-color 0.22s ease, background 0.22s ease;
     }
+    .rule-item:hover { border-color: rgba(186, 230, 253, 0.28); background: rgba(59, 130, 246, 0.07); }
     .rule-item:last-child { margin-bottom: 0; }
     .rule-item strong { color: #fff; }
 
-    /* TOGGLE SWITCH */
+    /* TOGGLE SWITCH (DeckBox crisp pill style in blue) */
     .switch-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
+      padding: 12px 14px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid var(--border-subtle);
+      transition: border-color 0.22s ease;
     }
+    .switch-row:hover { border-color: rgba(186, 230, 253, 0.38); }
     .switch {
-      position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0;
+      position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .switch-slider {
       position: absolute; inset: 0; cursor: pointer;
-      background: rgba(100, 116, 139, 0.35); border-radius: 99px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      transition: 0.24s ease;
+      background: rgba(100, 116, 139, 0.32); border-radius: 99px;
+      border: 1.5px solid rgba(186, 230, 253, 0.22);
+      transition: 0.26s var(--rs-ease-spring);
     }
     .switch-slider::before {
-      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
-      border-radius: 50%; background: #e2e8f0; transition: 0.24s var(--rs-ease-spring);
+      content: ""; position: absolute; width: 18px; height: 18px; left: 4px; top: 3.5px;
+      border-radius: 50%; background: #e2e8f0; transition: 0.28s var(--rs-ease-spring);
     }
-    .switch input:checked + .switch-slider { background: var(--accent-blue); border-color: var(--accent-sky); }
-    .switch input:checked + .switch-slider::before { transform: translateX(20px); background: #fff; }
+    .switch input:checked + .switch-slider { background: var(--accent-ice); border-color: var(--accent-ice); box-shadow: 0 0 14px rgba(125, 211, 252, 0.4); }
+    .switch input:checked + .switch-slider::before { transform: translateX(20px); background: #06142e; }
 
     /* BANK 3D CARD */
     .bank-card-scene { perspective: 1200px; -webkit-perspective: 1200px; width: 100%; max-width: 380px; aspect-ratio: 1.586 / 1; height: auto; cursor: pointer; }
     .bank-card-flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.65s var(--rs-ease-spring); }
     .bank-card-scene.is-flipped .bank-card-flipper { transform: rotateY(180deg); }
-    .bank-face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid rgba(148, 163, 184, 0.25); box-shadow: 0 20px 44px -18px rgba(2, 4, 10, 0.92); }
+    .bank-face { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid rgba(186, 230, 253, 0.28); box-shadow: 0 22px 46px -18px rgba(2, 4, 10, 0.92); }
     .bank-face-front { transform: rotateY(0deg) translateZ(1px); }
     .bank-face-back { transform: rotateY(180deg) translateZ(1px); }
     .bank-surface { height: 100%; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -435,115 +537,126 @@
     .bank-balance { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
     .bank-magstripe { margin: -2px -20px 0; min-height: 42px; padding: 8px 18px; background: #04060a; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
     .bank-card-num-revealed { font-size: 16px; font-weight: 700; letter-spacing: 0.12em; color: #f8fafc; font-variant-numeric: tabular-nums; }
-    .bank-copy-num-btn { padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #e0f2fe; flex-shrink: 0; }
+    .bank-copy-num-btn { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(56,189,248,0.16); border: 1px solid rgba(186,230,253,0.4); color: #e0f2fe; flex-shrink: 0; }
 
     .design-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .design-option-btn { display: flex; flex-direction: column; gap: 7px; padding: 0; border: none; background: transparent; text-align: left; width: 100%; }
-    .design-preview-card { position: relative; width: 100%; aspect-ratio: 1.586 / 1; border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1.5px solid rgba(148,163,184,0.22); overflow: hidden; }
-    .design-option-btn.is-selected .design-preview-card { border-color: var(--accent-sky); box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+    .design-preview-card { position: relative; width: 100%; aspect-ratio: 1.586 / 1; border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1.5px solid rgba(186,230,253,0.22); overflow: hidden; transition: transform 0.24s var(--rs-ease-spring), border-color 0.2s ease, box-shadow 0.24s ease; }
+    .design-option-btn:hover .design-preview-card { transform: translateY(-2px); border-color: rgba(186,230,253,0.65); }
+    .design-option-btn.is-selected .design-preview-card { border-color: var(--focus-ring); box-shadow: 0 0 0 2px rgba(186,230,253,0.25); }
     .design-mini-chip { width: 22px; height: 15px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); background: linear-gradient(135deg, rgba(226,232,240,0.28), rgba(148,163,184,0.08)); }
-    .design-check-badge { position: absolute; bottom: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-sky); color: #02040a; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
+    .design-check-badge { position: absolute; bottom: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-ice); color: #02040a; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
 
     /* DIRECT MESSAGES */
     .dm-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; }
     .dm-list { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow-y: auto; }
     .dm-peer {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      width: 100%; padding: 11px 12px; border-radius: 12px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle);
+      width: 100%; padding: 11px 13px; border-radius: 14px;
+      background: rgba(255,255,255,0.035); border: 1.5px solid var(--border-subtle);
       text-align: left; color: var(--text-primary);
-      transition: all 0.2s ease;
+      transition: all 0.24s var(--rs-ease-spring);
     }
-    .dm-peer:hover { border-color: var(--border-strong); background: rgba(56,189,248,0.08); }
-    .dm-peer.active { border-color: var(--accent-sky); background: rgba(59,130,246,0.2); }
-    .dm-bubble { max-width: 82%; padding: 9px 13px; border-radius: 13px; font-size: 13.5px; line-height: 1.4; word-break: break-word; }
-    .dm-bubble.mine { align-self: flex-end; background: rgba(59, 130, 246, 0.28); border: 1px solid rgba(56, 189, 248, 0.35); border-bottom-right-radius: 4px; }
-    .dm-bubble.theirs { align-self: flex-start; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); border-bottom-left-radius: 4px; }
+    .dm-peer:hover { border-color: rgba(186,230,253,0.55); background: rgba(59,130,246,0.1); }
+    .dm-peer.active { border-color: var(--focus-ring); background: rgba(59,130,246,0.22); box-shadow: 0 0 18px -6px rgba(56,189,248,0.34); }
+    .dm-bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.4; word-break: break-word; }
+    .dm-bubble.mine { align-self: flex-end; background: rgba(37, 99, 235, 0.34); border: 1px solid rgba(186, 230, 253, 0.35); border-bottom-right-radius: 5px; }
+    .dm-bubble.theirs { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); border-bottom-left-radius: 5px; }
 
     /* POLLS */
     .poll-option {
       position: relative; overflow: hidden;
-      width: 100%; padding: 11px 14px; border-radius: 11px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle);
+      width: 100%; padding: 12px 15px; border-radius: 14px;
+      background: rgba(255,255,255,0.035); border: 1.5px solid var(--border-subtle);
       text-align: left; color: var(--text-primary);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 8px;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.22s ease, transform 0.22s var(--rs-ease-spring);
     }
-    .poll-option:hover:not(:disabled) { border-color: var(--accent-sky); }
-    .poll-option.is-voted { border-color: var(--accent-sky); background: rgba(56, 189, 248, 0.08); }
+    .poll-option:hover:not(:disabled) { border-color: var(--focus-ring); transform: translateX(2px); }
+    .poll-option.is-voted { border-color: var(--focus-ring); background: rgba(59, 130, 246, 0.12); box-shadow: 0 0 18px -6px rgba(56,189,248,0.34); }
     .poll-bar-bg {
       position: absolute; left: 0; top: 0; bottom: 0;
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.26), rgba(56, 189, 248, 0.14));
-      pointer-events: none; transition: width 0.4s var(--rs-ease-spring);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.32), rgba(186, 230, 253, 0.16));
+      pointer-events: none; transition: width 0.52s var(--rs-ease-spring);
     }
     .poll-option > span { position: relative; z-index: 1; }
 
     /* GOV DOCS MOCKUP */
     .doc-card {
-      border-radius: 16px; padding: 18px;
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      background: radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.16), transparent 55%), linear-gradient(145deg, #0e1d3a 0%, #071022 60%, #030712 100%);
+      border-radius: 20px; padding: 18px;
+      border: 1.5px solid rgba(186, 230, 253, 0.22);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.16), transparent 55%), linear-gradient(145deg, rgba(14, 29, 58, 0.72) 0%, rgba(7, 16, 34, 0.8) 60%, rgba(3, 7, 18, 0.85) 100%);
+      transition: transform 0.32s var(--rs-ease-spring), border-color 0.24s ease;
     }
+    .doc-card:hover { transform: translateY(-2px); border-color: rgba(186, 230, 253, 0.5); }
     .doc-card.doc-gold {
       border-color: rgba(234, 179, 8, 0.35);
-      background: radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.15), transparent 55%), linear-gradient(145deg, #1b1812 0%, #0e0c09 60%, #050504 100%);
+      background: radial-gradient(circle at 90% 10%, rgba(234, 179, 8, 0.15), transparent 55%), linear-gradient(145deg, rgba(27, 24, 18, 0.76) 0%, rgba(14, 12, 9, 0.84) 60%, rgba(5, 5, 4, 0.88) 100%);
     }
     .doc-card.doc-green {
       border-color: rgba(34, 197, 94, 0.3);
-      background: radial-gradient(circle at 90% 10%, rgba(34, 197, 94, 0.14), transparent 55%), linear-gradient(145deg, #0c2219 0%, #06130e 60%, #030906 100%);
+      background: radial-gradient(circle at 90% 10%, rgba(34, 197, 94, 0.14), transparent 55%), linear-gradient(145deg, rgba(12, 34, 25, 0.76) 0%, rgba(6, 19, 14, 0.84) 60%, rgba(3, 9, 6, 0.88) 100%);
     }
     .doc-card.doc-purple {
       border-color: rgba(139, 92, 246, 0.35);
-      background: radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.16), transparent 55%), linear-gradient(145deg, #181332 0%, #0c0a1b 60%, #05040d 100%);
+      background: radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.16), transparent 55%), linear-gradient(145deg, rgba(24, 19, 50, 0.76) 0%, rgba(12, 10, 27, 0.84) 60%, rgba(5, 4, 13, 0.88) 100%);
     }
     .doc-line {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 13px; padding: 6px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+      font-size: 13px; padding: 7px 0; border-bottom: 1px dashed rgba(186, 230, 253, 0.14);
     }
     .doc-line:last-child { border-bottom: none; }
     .doc-line span { color: var(--text-muted); }
 
     /* MODAL & TOAST */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 4, 10, 0.78);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      position: fixed; inset: 0; background: rgba(3, 6, 12, 0.7);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
       z-index: 200; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      transition: opacity 0.28s var(--rs-ease-smooth), visibility 0.28s ease;
     }
     .modal-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
     .modal-dialog {
       width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #0d1c36 0%, #060c1a 100%);
-      border: 1px solid var(--border-strong); padding: 20px;
-      transform: translateY(16px) scale(0.96);
-      transition: transform 0.34s var(--rs-ease-spring);
+      border-radius: 24px;
+      background: rgba(11, 22, 44, 0.88);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1.5px solid rgba(186, 230, 253, 0.34);
+      box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.8), 0 0 36px -14px rgba(56, 189, 248, 0.3);
+      padding: 22px;
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.38s var(--rs-ease-spring);
     }
     .modal-backdrop.is-open .modal-dialog { transform: translateY(0) scale(1); }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .icon-close-btn {
-      width: 34px; height: 34px; border-radius: 10px;
-      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.05); color: var(--text-secondary);
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.06); color: var(--text-secondary);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all 0.22s var(--rs-ease-spring);
     }
+    .icon-close-btn:hover { color: #fff; border-color: var(--focus-ring); transform: scale(1.06); }
 
     .toast-stack { position: fixed; top: 16px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none; }
     .toast {
-      pointer-events: auto; padding: 11px 14px; border-radius: 12px;
-      background: #0d1d38; border: 1px solid var(--border-strong); color: #fff;
-      font-size: 13.5px; font-weight: 500; box-shadow: 0 12px 28px rgba(0,0,0,0.55);
-      animation: rsTabEnter 0.28s var(--rs-ease-spring);
+      pointer-events: auto; padding: 12px 16px; border-radius: 16px;
+      background: rgba(13, 27, 54, 0.9);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(186, 230, 253, 0.42); color: #fff;
+      font-size: 13.5px; font-weight: 500; box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+      animation: dbScreenEnter 0.32s var(--rs-ease-spring);
     }
-    .toast.error { border-color: rgba(239, 68, 68, 0.55); background: #240e16; }
-    .toast.success { border-color: rgba(34, 197, 94, 0.55); background: #0b2419; }
+    .toast.error { border-color: rgba(239, 68, 68, 0.58); background: rgba(36, 14, 22, 0.9); }
+    .toast.success { border-color: rgba(34, 197, 94, 0.55); background: rgba(11, 36, 25, 0.9); }
 
     .chat-box { height: 380px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .chat-msg { padding: 10px 13px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); }
+    .chat-msg { padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.045); border: 1px solid var(--border-subtle); }
     .progress-track { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-sky)); }
-    .admin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); }
+    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-ice)); }
+    .admin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.035); border: 1px solid var(--border-subtle); }
 
     @media (max-width: 1100px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -562,6 +675,9 @@
     @media (max-width: 460px) {
       .grid-4 { grid-template-columns: 1fr; }
       .design-gallery-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::before, body::after, .rs-card--featured::after, .live-dot { animation: none !important; }
     }
   </style>
 </head>
@@ -822,7 +938,7 @@
       let selectedDmPeerId = null;
       let bankCardFlipped = false;
       let bankCardNumVisible = false;
-      let onlineSiteCount = 1; // anonymous Realtime Presence count
+      let onlineSiteCount = 1;
       let realtimeConnected = false;
       let rtSocket = null;
       let rtHeartbeat = null;
@@ -927,7 +1043,6 @@
                 postgres_changes: [{ event: '*', schema: 'public', table: 'chat' }]
               }
             });
-            // Track anonymous presence (NO nick, NO id, just count)
             setTimeout(() => {
               send('realtime:public:restar', 'presence', {
                 type: 'presence',
@@ -1100,7 +1215,7 @@
             ? `<div class="empty-state" style="padding:26px 10px;"><h3>Пока пусто</h3><p>Здесь появятся уведомления о переводах, заказах, ЛС, ролях и суде.</p></div>`
             : `<div style="display:flex;flex-direction:column;gap:8px;">
                 ${list.map(n => `
-                  <div style="padding:11px 12px;border-radius:11px;background:${n.isRead ? 'rgba(255,255,255,0.03)' : 'rgba(56,189,248,0.1)'};border:1px solid ${n.isRead ? 'var(--border-subtle)' : 'rgba(56,189,248,0.35)'};">
+                  <div style="padding:11px 12px;border-radius:14px;background:${n.isRead ? 'rgba(255,255,255,0.03)' : 'rgba(59,130,246,0.14)'};border:1px solid ${n.isRead ? 'var(--border-subtle)' : 'rgba(186,230,253,0.4)'};">
                     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
                       <strong style="font-size:13.5px;">${esc(n.title)}</strong>
                       <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${formatDate(n.createdAt)}</span>
@@ -1161,7 +1276,7 @@
           const velocity = currentDeltaY / Math.max(1, Date.now() - startTime);
           if (currentDeltaY > 90 || (currentDeltaY > 35 && velocity > 0.45)) closeDrawer();
           else {
-            mobileDrawer.style.transition = 'transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)';
+            mobileDrawer.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
             drawerBackdrop.style.transition = 'opacity 0.25s ease';
             mobileDrawer.style.transform = 'translateY(0)'; drawerBackdrop.style.opacity = '1';
           }
@@ -1281,7 +1396,6 @@
         const unreadNtf = getUnreadNotifsCount();
         const unreadDm = getUnreadDmCount();
 
-        // Bells
         ['sideBellBtn', 'mobBellBtn'].forEach(id => {
           const btn = document.getElementById(id);
           if (!btn) return;
@@ -1291,7 +1405,6 @@
           btn.onclick = openNotificationsModal;
         });
 
-        // Sidebar Nav
         const sNav = document.getElementById('sidebarNav');
         sNav.innerHTML = tabs.map(t => `
           <button class="nav-btn ${t.isAdminTab ? 'admin-nav-btn' : ''} ${activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
@@ -1302,15 +1415,14 @@
         `).join('');
         sNav.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-        // Sidebar Footer
         const sFoot = document.getElementById('sidebarFooter');
         if (user) {
           const role = getRoleById(user.roleId);
           sFoot.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--border-subtle);">
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(user.nick)}</div>
-                <div style="font-size:11.5px;color:var(--accent-sky);">${esc(role.name)} • ${user.balance.toLocaleString('ru-RU')} RC</div>
+                <div style="font-size:11.5px;color:var(--accent-ice);">${esc(role.name)} • ${user.balance.toLocaleString('ru-RU')} RC</div>
               </div>
               <button class="btn btn-secondary btn-sm" id="sideProfileBtn" title="Профиль">${iconSvg('user', 16)}</button>
             </div>
@@ -1321,12 +1433,10 @@
           sFoot.querySelector('#sideAuthBtn').addEventListener('click', openAuthModal);
         }
 
-        // Mobile Auth
         const mAuth = document.getElementById('mobileAuthBtn');
         mAuth.textContent = user ? user.nick : 'Войти';
         mAuth.onclick = () => user ? switchTab('profile') : openAuthModal();
 
-        // Mobile Bottom Nav (6 items)
         const mobNav = document.getElementById('mobileBottomNav');
         const quick = [
           { id: 'about',  label: 'О проекте', icon: 'home' },
@@ -1343,7 +1453,6 @@
         mobNav.querySelectorAll('[data-mob]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.mob)));
         document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
 
-        // Mobile Drawer
         const dGrid = document.getElementById('drawerGrid');
         dGrid.innerHTML = tabs.map(t => `
           <button class="drawer-item ${t.isAdminTab ? 'admin-drawer-item' : ''} ${activeTab === t.id ? 'active' : ''}" data-dr="${t.id}">
@@ -1406,7 +1515,7 @@
       }
 
       /* =========================================================
-         1. О ПРОЕКТЕ (БЕЗ 3D-КУБА + АНОНИМНЫЙ СЧЁТЧИК ОНЛАЙНА)
+         1. О ПРОЕКТЕ
          ========================================================= */
       function renderAbout(panel) {
         const visibleCount = getVisiblePlayers().length;
@@ -1414,14 +1523,14 @@
         const openFreelance = state.freelance.filter(f => f.status === 'open').length;
         const mayor = getMayor();
         const mayorLine = mayor
-          ? `Киньте заявку в друзья мэру (<strong>${esc(mayor.nick)}</strong>) в Blockman GO по ID <strong style="color:var(--accent-sky);">${esc(mayor.bgoId)}</strong> и телепортируйтесь на его остров Skyblock.`
+          ? `Киньте заявку в друзья мэру (<strong>${esc(mayor.nick)}</strong>) в Blockman GO по ID <strong style="color:var(--accent-ice);">${esc(mayor.bgoId)}</strong> и телепортируйтесь на его остров Skyblock.`
           : 'Найдите мэра города во вкладке «Игроки», киньте заявку в друзья в Blockman GO и телепортируйтесь на его остров Skyblock.';
 
         panel.innerHTML = `
           <div class="rs-card rs-card--featured" style="margin-bottom:18px;">
             <div class="featured-inner card-pad">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px;">
-                <div class="brand-logo" style="width:52px;height:52px;border-radius:14px;">${restarLogoSvg(46)}</div>
+                <div class="brand-logo" style="width:52px;height:52px;border-radius:15px;">${restarLogoSvg(46)}</div>
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                   <span class="badge badge-sky">Blockman GO • Skyblock</span>
                   <span class="badge badge-green"><span class="live-dot"></span> На сайте сейчас: <span data-online-count>${onlineSiteCount}</span></span>
@@ -1450,23 +1559,23 @@
             </div>
             <div class="rs-card card-pad">
               <div style="font-size:12.5px;color:var(--text-secondary);">Зарегистрировано на сайте</div>
-              <div style="font-size:28px;font-weight:800;color:var(--accent-sky);margin:4px 0;">${visibleCount}</div>
+              <div style="font-size:28px;font-weight:800;color:var(--accent-ice);margin:4px 0;">${visibleCount}</div>
               <div style="font-size:11.5px;color:var(--text-muted);">Реальный список игроков базы</div>
             </div>
             <div class="rs-card card-pad">
               <div style="font-size:12.5px;color:var(--text-secondary);">Активных лотов на рынке</div>
-              <div style="font-size:28px;font-weight:800;color:var(--accent-sky);margin:4px 0;">${openMarket}</div>
+              <div style="font-size:28px;font-weight:800;color:var(--accent-ice);margin:4px 0;">${openMarket}</div>
               <div style="font-size:11.5px;color:var(--text-muted);">Торговля за RC и монеты Skyblock</div>
             </div>
             <div class="rs-card card-pad">
               <div style="font-size:12.5px;color:var(--text-secondary);">Открытых заказов фриланса</div>
-              <div style="font-size:28px;font-weight:800;color:var(--accent-sky);margin:4px 0;">${openFreelance}</div>
+              <div style="font-size:28px;font-weight:800;color:var(--accent-ice);margin:4px 0;">${openFreelance}</div>
               <div style="font-size:11.5px;color:var(--text-muted);">Задания с оплатой в RC</div>
             </div>
           </div>
 
           <div class="rs-card card-pad">
-            <h2 style="font-size:18px;font-weight:800;color:var(--accent-sky);margin-bottom:10px;">Как попасть на остров Skyblock</h2>
+            <h2 style="font-size:18px;font-weight:800;color:var(--accent-ice);margin-bottom:10px;">Как попасть на остров Skyblock</h2>
             <div style="display:flex;flex-direction:column;gap:9px;color:#cbd5e1;font-size:14px;">
               <p>1. Зарегистрируйтесь на сайте, указав свой точный игровой ник и ID из <strong>Blockman GO</strong>.</p>
               <p style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -1496,7 +1605,7 @@
           </div>
           <div class="grid-2">
             <div class="rs-card card-pad">
-              <h3 style="font-size:17px;font-weight:800;color:var(--accent-sky);margin-bottom:12px;">1. Аккаунт и общие положения</h3>
+              <h3 style="font-size:17px;font-weight:800;color:var(--accent-ice);margin-bottom:12px;">1. Аккаунт и общие положения</h3>
               <div class="rule-item"><strong>1.1. Регистрация.</strong> Входя на сервер, игрок автоматически соглашается со всеми действующими правилами.</div>
               <div class="rule-item"><strong>1.2. Мультиаккаунты и передача.</strong> Запрещено передавать свой аккаунт третьим лицам и создавать твинки для обхода наказаний.</div>
               <div class="rule-item"><strong>1.3. Реклама.</strong> Запрещено упоминание и пиар сторонних серверов или ресурсов без согласования с администрацией.</div>
@@ -1504,7 +1613,7 @@
               <div class="rule-item"><strong>1.5. Вредительство проекту.</strong> Запрещены любые действия, направленные на подрыв онлайна, провокации конфликтов между игроками и саботаж мероприятий.</div>
             </div>
             <div class="rs-card card-pad">
-              <h3 style="font-size:17px;font-weight:800;color:var(--accent-sky);margin-bottom:12px;">2. Ролевой процесс (RP)</h3>
+              <h3 style="font-size:17px;font-weight:800;color:var(--accent-ice);margin-bottom:12px;">2. Ролевой процесс (RP)</h3>
               <div class="rule-item"><strong>2.1. PowerGaming (PG).</strong> Запрещено преувеличивать физические возможности персонажа (например, нападать в одиночку на толпу вооруженных людей).</div>
               <div class="rule-item"><strong>2.2. Random DeathMatch (RDM).</strong> Запрещено убийство или нанесение урона игрокам без веской ролевой причины.</div>
               <div class="rule-item"><strong>2.3. LeaveRP.</strong> Запрещено выходить из игры во время активной ролевой ситуации, боя, ареста или ограбления.</div>
@@ -1512,13 +1621,13 @@
               <div class="rule-item"><strong>2.5. Запрет на телепортацию в RP-ситуациях.</strong> Запрещено использовать команду телепортации на спавн во время погони, перестрелки, ограбления, ареста, а также для побега из тюрьмы.</div>
             </div>
             <div class="rs-card card-pad">
-              <h3 style="font-size:17px;font-weight:800;color:var(--accent-sky);margin-bottom:12px;">3. Имущество и постройки</h3>
+              <h3 style="font-size:17px;font-weight:800;color:var(--accent-ice);margin-bottom:12px;">3. Имущество и постройки</h3>
               <div class="rule-item"><strong>3.1. Порча имущества.</strong> Запрещено портить чужое имущество без RP-оснований и строить конструкции, нарушающие атмосферу сервера.</div>
               <div class="rule-item"><strong>3.2. Недвижимость и стройка.</strong> Строительство и перепланировка разрешены только внутри купленных квартир, домов или арендованных помещений по согласованию с мэрией.</div>
               <div class="rule-item"><strong>3.3. Неактив владельцев бизнеса.</strong> Если владелец магазина, офиса или фракции не заходит на сервер более 1 месяца без предупреждения, имущество изымается в пользу города.</div>
             </div>
             <div class="rs-card card-pad">
-              <h3 style="font-size:17px;font-weight:800;color:var(--accent-sky);margin-bottom:12px;">4. Государственные структуры и экономика</h3>
+              <h3 style="font-size:17px;font-weight:800;color:var(--accent-ice);margin-bottom:12px;">4. Государственные структуры и экономика</h3>
               <div class="rule-item"><strong>4.1. Превышение полномочий.</strong> Сотрудникам полиции запрещено арестовывать, обыскивать или выдавать розыск игрокам без веских оснований и доказательств.</div>
               <div class="rule-item"><strong>4.2. Отыгровка действий.</strong> Задержание, надевание наручников, оказание медицинской помощи и выписка штрафов должны сопровождаться ролевой отыгровкой.</div>
               <div class="rule-item"><strong>4.3. Обман при сделках.</strong> Запрещено продавать воздух под видом товара (выдавать один предмет за другой или обманывать при обмене).</div>
@@ -1573,7 +1682,7 @@
       }
 
       /* =========================================================
-         4. ГОЛОСОВАНИЯ И ВЫБОРЫ (SUPABASE)
+         4. ГОЛОСОВАНИЯ И ВЫБОРЫ
          ========================================================= */
       function renderPolls(panel) {
         const user = getCurrentUser();
@@ -1613,7 +1722,7 @@
                             <button type="button" class="poll-option ${voted ? 'is-voted' : ''}" data-vote-poll="${pl.id}" data-vote-idx="${idx}" ${!open ? 'disabled' : ''}>
                               <div class="poll-bar-bg" style="width:${pct}%;"></div>
                               <span style="font-size:13.5px;font-weight:600;">${voted ? '✓ ' : ''}${esc(opt)}</span>
-                              <span style="font-size:12.5px;color:var(--accent-sky);font-weight:700;">${pct}% (${cnt})</span>
+                              <span style="font-size:12.5px;color:var(--accent-ice);font-weight:700;">${pct}% (${cnt})</span>
                             </button>
                           `;
                         }).join('')}
@@ -1701,7 +1810,7 @@
                       ${p.displayName && p.displayName !== p.nick ? `<div>Имя: <strong style="color:#fff;">${esc(p.displayName)}</strong></div>` : ''}
                       ${p.age ? `<div>Возраст: <strong style="color:#fff;">${esc(p.age)}</strong></div>` : ''}
                       ${p.gender ? `<div>Пол: <strong style="color:#fff;">${esc(p.gender)}</strong></div>` : ''}
-                      <div>Баланс: <strong style="color:var(--accent-sky);">${p.balance.toLocaleString('ru-RU')} RC</strong></div>
+                      <div>Баланс: <strong style="color:var(--accent-ice);">${p.balance.toLocaleString('ru-RU')} RC</strong></div>
                     </div>
                     ${user && user.id !== p.id ? `<button class="btn btn-secondary btn-sm" data-dm-open="${p.id}" style="width:100%;">Написать в ЛС</button>` : ''}
                   </div>
@@ -1783,9 +1892,9 @@
         if (role.mode === 'bodyguard') {
           extraHtml += `
             <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
-              <h4 style="font-size:14.5px;margin-bottom:10px;color:var(--accent-sky);">Биржа телохранителей</h4>
+              <h4 style="font-size:14.5px;margin-bottom:10px;color:var(--accent-ice);">Биржа телохранителей</h4>
               ${user && !user.isHidden ? `
-                <form id="bgOfferForm" style="margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+                <form id="bgOfferForm" style="margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
                   <div class="grid-2" style="gap:8px;">
                     <div class="field" style="margin-bottom:8px;"><label>Ставка (RC)</label><input class="input" type="number" min="1" id="bgPrice" required placeholder="250"></div>
                     <div class="field" style="margin-bottom:8px;"><label>Время работы</label><input class="input" id="bgTime" required placeholder="18:00 - 21:00"></div>
@@ -1795,7 +1904,7 @@
                 </form>` : ''}
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${state.bodyguardOffers.length === 0 ? `<p style="font-size:13px;color:var(--text-muted);">Активных заявок телохранителей пока нет.</p>` : state.bodyguardOffers.map(o => `
-                  <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);">
+                  <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>${esc(o.nick)}</strong><span class="badge badge-sky">${o.price.toLocaleString('ru-RU')} RC • ${esc(o.time)}</span></div>
                     <div style="font-size:12.5px;color:var(--text-secondary);margin:5px 0;">${esc(o.desc)}</div>
                     ${o.hiredBy ? `<span class="badge badge-green">Нанят игроком ${esc(o.hiredBy)}</span>` : (user && user.nick !== o.nick ? `<button class="btn btn-primary btn-sm" data-hire-bg="${o.id}">Нанять за ${o.price} RC</button>` : '')}
@@ -1807,7 +1916,7 @@
         if (role.mode === 'foreman') {
           const days = getBuilderDays(user);
           extraHtml += `
-            <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+            <div style="margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
               <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Стаж Строителя:</span><strong>${days} / ${FOREMAN_DAYS} дней</strong></div>
               <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.round((days / FOREMAN_DAYS) * 100))}%;"></div></div>
             </div>`;
@@ -1816,7 +1925,7 @@
         if (canAssign && (role.mode === 'election' || role.mode === 'mayor_only')) {
           const candidates = state.players.filter(p => p.roleId !== 'mayor' && p.roleId !== role.id);
           extraHtml += `
-            <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">
+            <div style="margin-top:14px;padding:12px;border-radius:14px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">
               <div style="font-size:13.5px;font-weight:800;color:#fcd34d;margin-bottom:8px;">Панель Мэра / Администрации</div>
               ${!isFull && candidates.length > 0 ? `
                 <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -1845,7 +1954,7 @@
             <span class="badge">${esc(role.cat)}</span>
             <span class="badge ${isFull ? 'badge-red' : 'badge-green'}">Занято: ${holders.length}${role.limit !== null ? ` / ${role.limit}` : ' / ∞'}</span>
           </div>
-          <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+          <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Игроки на этой роли:</div>
             ${holders.length === 0 ? `<div style="font-size:13px;color:var(--text-secondary);">Пока никого нет</div>` : `<div style="display:flex;flex-wrap:wrap;gap:6px;">${holders.map(h => `<span class="badge badge-sky">${esc(h.nick)}</span>`).join('')}</div>`}
           </div>
@@ -1866,7 +1975,7 @@
       }
 
       /* =========================================================
-         7. ГОС. ДОКУМЕНТЫ И ЛИЦЕНЗИИ (ВИЗУАЛЬНЫЙ ОБРАЗЕЦ БЕЗ ДАННЫХ)
+         7. ГОС. ДОКУМЕНТЫ И ЛИЦЕНЗИИ
          ========================================================= */
       function renderDocs(panel) {
         panel.innerHTML = `
@@ -1882,7 +1991,7 @@
             <div class="doc-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
                 <div>
-                  <div style="font-size:11px;letter-spacing:0.12em;color:var(--accent-sky);font-weight:700;">РЕСПУБЛИКА RESTAR</div>
+                  <div style="font-size:11px;letter-spacing:0.12em;color:var(--accent-ice);font-weight:700;">РЕСПУБЛИКА RESTAR</div>
                   <h3 style="font-size:19px;font-weight:800;margin-top:2px;">Паспорт гражданина</h3>
                 </div>
                 <span class="badge">Образец</span>
@@ -1957,7 +2066,7 @@
                     <div style="font-size:10px;color:rgba(226,232,240,0.75);">${esc(user.nick)}</div>
                     ${selected ? `<span class="design-check-badge">✓</span>` : ''}
                   </div>
-                  <div style="font-size:12.5px;font-weight:600;color:${selected ? 'var(--accent-sky)' : 'var(--text-secondary)'};padding-left:2px;">${esc(d.name)}</div>
+                  <div style="font-size:12.5px;font-weight:600;color:${selected ? 'var(--accent-ice)' : 'var(--text-secondary)'};padding-left:2px;">${esc(d.name)}</div>
                 </button>`;
             }).join('')}
           </div>
@@ -2024,7 +2133,7 @@
             <h3 style="font-size:16px;margin-bottom:12px;">История транзакций</h3>
             ${txs.length === 0 ? `<p style="font-size:13.5px;color:var(--text-muted);">Транзакций пока нет.</p>` : `<div style="display:flex;flex-direction:column;gap:8px;">
               ${txs.map(t => { const inc = t.to === user.nick; return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
                   <div><div style="font-size:14px;font-weight:600;">${inc ? `От ${esc(t.from)}` : `Для ${esc(t.to)}`}</div><div style="font-size:12px;color:var(--text-muted);">${esc(t.note)} • ${formatDate(t.createdAt)}</div></div>
                   <strong style="color:${inc ? '#4ade80' : '#f87171'};">${inc ? '+' : '-'}${t.amount.toLocaleString('ru-RU')} RC</strong>
                 </div>`; }).join('')}
@@ -2130,7 +2239,7 @@
                   <div class="rs-card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
                     <div>
                       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;"><strong style="font-size:16px;">${esc(t.title)}</strong><span class="badge badge-sky">${t.pay.toLocaleString('ru-RU')} RC</span></div>
-                      <div style="font-size:12px;color:var(--accent-sky);margin-bottom:8px;">Время работы: ${esc(t.time)}</div>
+                      <div style="font-size:12px;color:var(--accent-ice);margin-bottom:8px;">Время работы: ${esc(t.time)}</div>
                       <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:8px;">${esc(t.desc)}</p>
                       <div style="font-size:12px;color:var(--text-muted);">Заказчик: ${esc(t.authorNick)}</div>
                     </div>
@@ -2195,8 +2304,8 @@
                   ${(c.type === 'ooc' ? canJudgeOOC : canJudgeRP) ? `<button class="btn btn-secondary btn-sm" data-verdict-id="${c.id}">Вердикт</button>` : ''}
                 </div>
                 <p style="font-size:13.5px;color:#cbd5e1;white-space:pre-wrap;margin-bottom:8px;">${esc(c.desc)}</p>
-                ${c.demand ? `<div style="font-size:12.5px;color:var(--accent-sky);margin-bottom:8px;">Требование: <strong>${esc(c.demand)}</strong></div>` : ''}
-                ${c.verdict ? `<div style="padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);font-size:13px;"><strong style="color:var(--accent-sky);">Вердикт (${esc(c.verdictBy)}):</strong> ${esc(c.verdict)}</div>` : ''}
+                ${c.demand ? `<div style="font-size:12.5px;color:var(--accent-ice);margin-bottom:8px;">Требование: <strong>${esc(c.demand)}</strong></div>` : ''}
+                ${c.verdict ? `<div style="padding:10px 12px;border-radius:12px;background:rgba(56,189,248,0.08);border:1px solid rgba(186,230,253,0.28);font-size:13px;"><strong style="color:var(--accent-ice);">Вердикт (${esc(c.verdictBy)}):</strong> ${esc(c.verdict)}</div>` : ''}
               </article>`).join('')}
           </div>`}
         `;
@@ -2241,7 +2350,7 @@
       }
 
       /* =========================================================
-         12. ЛИЧНЫЕ СООБЩЕНИЯ (ЛС, SUPABASE)
+         12. ЛИЧНЫЕ СООБЩЕНИЯ (ЛС)
          ========================================================= */
       function renderMessages(panel) {
         const user = getCurrentUser();
@@ -2285,7 +2394,7 @@
                   </div>
                 </div>
                 <div class="rs-card" style="display:flex;flex-direction:column;overflow:hidden;">
-                  <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);background:rgba(4,8,18,0.6);display:flex;justify-content:space-between;align-items:center;">
+                  <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);background:rgba(4,8,18,0.45);display:flex;justify-content:space-between;align-items:center;">
                     <div>
                       <strong style="font-size:15px;">${activePeer ? esc(activePeer.nick) : ''}</strong>
                       <div style="font-size:11.5px;color:var(--text-muted);">${activePeer ? esc(getRoleById(activePeer.roleId).name) : ''}</div>
@@ -2303,7 +2412,7 @@
                           </div>`;
                       }).join('')}
                   </div>
-                  <div style="padding:12px;border-top:1px solid var(--border-subtle);background:rgba(4,8,18,0.78);">
+                  <div style="padding:12px;border-top:1px solid var(--border-subtle);background:rgba(4,8,18,0.55);">
                     <form id="dmForm" style="display:flex;gap:8px;">
                       <input class="input" id="dmInput" required maxlength="400" placeholder="Написать личное сообщение...">
                       <button type="submit" class="btn btn-primary">Отправить</button>
@@ -2351,13 +2460,13 @@
               ${state.chat.length === 0 ? `<div class="empty-state" style="margin:auto;"><h3>Сообщений пока нет</h3><p>Напишите первое сообщение.</p></div>` : state.chat.map(m => `
                 <div class="chat-msg">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-                    <strong style="font-size:13.5px;color:${m.isAdmin ? '#fca5a5' : 'var(--accent-sky)'};">${esc(m.author)}</strong>
+                    <strong style="font-size:13.5px;color:${m.isAdmin ? '#fca5a5' : 'var(--accent-ice)'};">${esc(m.author)}</strong>
                     <span style="font-size:11.5px;color:var(--text-muted);">${formatDate(m.createdAt)}</span>
                   </div>
                   <div style="font-size:14px;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;">${esc(m.text)}</div>
                 </div>`).join('')}
             </div>
-            <div style="padding:12px;border-top:1px solid var(--border-subtle);background:rgba(4,8,18,0.78);">
+            <div style="padding:12px;border-top:1px solid var(--border-subtle);background:rgba(4,8,18,0.55);">
               ${user
                 ? `<form id="chatForm" style="display:flex;gap:8px;"><input class="input" id="chatInput" required maxlength="300" placeholder="Написать сообщение..."><button type="submit" class="btn btn-primary">Отправить</button></form>`
                 : `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span style="font-size:13.5px;color:var(--text-secondary);">Войдите в аккаунт, чтобы писать в чат.</span><button class="btn btn-primary btn-sm" id="chatAuthBtn">Войти</button></div>`}
@@ -2379,14 +2488,14 @@
       }
 
       /* =========================================================
-         14. КАРТА ГОРОДА (ПОКА ЗАГЛУШКА)
+         14. КАРТА ГОРОДА
          ========================================================= */
       function renderMap(panel) {
         panel.innerHTML = `
           <div class="page-header"><div><h2 class="page-title">Карта города Restar</h2><p class="page-subtitle">Схема районов острова Skyblock в Blockman GO</p></div></div>
           <div class="rs-card rs-card--featured">
             <div class="featured-inner empty-state" style="padding:48px 24px;">
-              <div style="display:inline-flex;padding:14px;border-radius:16px;background:rgba(56,189,248,0.12);color:var(--accent-sky);margin-bottom:14px;">${iconSvg('map', 32)}</div>
+              <div style="display:inline-flex;padding:14px;border-radius:16px;background:rgba(56,189,248,0.12);color:var(--accent-ice);margin-bottom:14px;">${iconSvg('map', 32)}</div>
               <h3 style="font-size:20px;margin-bottom:8px;">Карта острова в разработке</h3>
               <p style="max-width:460px;margin:0 auto;color:var(--text-secondary);">Как только схема города Restar будет готова, она появится прямо здесь.</p>
             </div>
@@ -2395,7 +2504,7 @@
       }
 
       /* =========================================================
-         15. ПРОФИЛЬ (С НАСТРОЙКОЙ УВЕДОМЛЕНИЙ)
+         15. ПРОФИЛЬ
          ========================================================= */
       function renderProfile(panel) {
         const user = getCurrentUser();
@@ -2421,7 +2530,7 @@
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">${user.isAdmin ? `<span class="badge badge-red">Админ</span>` : ''}<span class="badge badge-sky">${esc(role.name)}</span></div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--text-secondary);">
-                  <div>Баланс: <strong style="color:var(--accent-sky);">${user.balance.toLocaleString('ru-RU')} RC</strong></div>
+                  <div>Баланс: <strong style="color:var(--accent-ice);">${user.balance.toLocaleString('ru-RU')} RC</strong></div>
                   <div>Номер карты: <strong style="color:#fff;">${esc(user.cardNumber)}</strong></div>
                   <div>Смена роли: <strong style="color:#fff;">${cd > 0 ? `через ${formatCooldown(cd)}` : 'доступна'}</strong></div>
                 </div>
@@ -2490,13 +2599,13 @@
           <div class="page-header"><div><h2 class="page-title">Админ-панель Restar</h2><p class="page-subtitle">Управление администраторами, новостями, экономикой, ролями и модерацией</p></div><span class="badge badge-amber">Защищено Supabase RLS</span></div>
           <div class="grid-2" style="margin-bottom:16px;">
             <div class="rs-card card-pad">
-              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-sky);">Управление администраторами</h3>
+              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-ice);">Управление администраторами</h3>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${visible.map(p => `<div class="admin-row"><div><strong>${esc(p.nick)}</strong> <span style="font-size:12px;color:var(--text-muted);">(ID: ${esc(p.bgoId)})</span> ${p.isAdmin ? `<span class="badge badge-red">Админ</span>` : ''}</div><button class="btn ${p.isAdmin ? 'btn-danger' : 'btn-secondary'} btn-sm" data-toggle-admin="${p.id}">${p.isAdmin ? 'Снять' : 'Назначить'}</button></div>`).join('')}
               </div>
             </div>
             <div class="rs-card card-pad">
-              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-sky);">Экономика (RC)</h3>
+              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-ice);">Экономика (RC)</h3>
               <div class="field"><label>Игрок</label><select class="select" id="ecoPlayer">${visible.map(p => `<option value="${p.id}">${esc(p.nick)} (${p.balance.toLocaleString('ru-RU')} RC)</option>`).join('')}</select></div>
               <div class="grid-2" style="gap:8px;">
                 <div class="field"><label>Сумма (RC)</label><input class="input" type="number" min="1" id="ecoAmt" placeholder="500"></div>
@@ -2510,7 +2619,7 @@
           </div>
           <div class="grid-2" style="margin-bottom:16px;">
             <div class="rs-card card-pad">
-              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-sky);">Роли и игроки (без кулдауна)</h3>
+              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-ice);">Роли и игроки (без кулдауна)</h3>
               <div class="field"><label>Игрок</label><select class="select" id="admRolePlayer">${visible.map(p => `<option value="${p.id}">${esc(p.nick)} — ${esc(getRoleById(p.roleId).name)}</option>`).join('')}</select></div>
               <div class="field"><label>Назначить роль</label><select class="select" id="admRoleSel">${ROLES.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -2520,7 +2629,7 @@
               </div>
             </div>
             <div class="rs-card card-pad">
-              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-sky);">Модерация</h3>
+              <h3 style="font-size:16.5px;margin-bottom:12px;color:var(--accent-ice);">Модерация</h3>
               <button class="btn btn-danger btn-sm" id="admClearChatBtn" style="width:100%;margin-bottom:10px;">Очистить весь чат (${state.chat.length})</button>
               <div style="display:flex;flex-direction:column;gap:6px;">
                 ${state.court.map(c => `<div class="admin-row"><span style="font-size:12.5px;">[${c.type.toUpperCase()}] ${esc(c.reason)} — ${esc(c.accused)}</span><button class="btn btn-danger btn-sm" data-adm-del-ct="${c.id}">Удалить</button></div>`).join('')}
